@@ -1,11 +1,16 @@
 {
-  "model_name": "indobenchmark/indobert-base-p1",
-  "text_column": "text_norm",
-  "severity_input": "text_norm + category_Issue",
+  "model": "indobert",
+  "deskripsi": "IndoBERT (rata-rata 3 seed: 42, 43, 44)",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_seeds": 3,
+  "sumber": "01_RINGKASAN/summary_metrics.csv (kolom mean) dari folder hasil model",
+  "catatan": "test_metrics_* = rata-rata seed (sama dengan tabel Subbab 4.5). Classification report, confusion matrix, dan prediksi uji = seed 42.",
   "max_length": 128,
-  "batch_size": 32,
-  "tuning_fraction": 0.25,
-  "seed": 42,
+  "threshold": 0.5,
   "issue_labels": [
     "ACCOUNT",
     "INSTALL_UPDATE",
@@ -24,50 +29,78 @@
     "HIGH",
     "BLOCKER"
   ],
-  "n_annotation_rows": 18508,
-  "n_unique_reviews": 14373,
   "split_review_counts": {
-    "train": 11515,
-    "validation": 1419,
-    "test": 1439
+    "train": 10277,
+    "validation": 1278,
+    "test": 1284
   },
   "split_severity_annotation_counts": {
-    "train": 14801,
-    "validation": 1853,
-    "test": 1854
-  },
-  "best_params": {
-    "issue": {
-      "learning_rate": 5e-05,
-      "epochs": 6,
-      "validation_macro_f1": 0.7041204658700507,
-      "max_epochs": 30,
-      "early_stopping_patience": 2,
-      "tuning_fraction": 0.25
-    },
-    "severity": {
-      "learning_rate": 2e-05,
-      "epochs": 4,
-      "validation_macro_f1": 0.8827776439304708,
-      "max_epochs": 30,
-      "early_stopping_patience": 2,
-      "tuning_fraction": 0.25
-    }
+    "train": 11717,
+    "validation": 1453,
+    "test": 1476
   },
   "test_metrics_issue": {
-    "macro_f1": 0.7349400410352989,
-    "micro_f1": 0.8765331152902698,
-    "weighted_f1": 0.8744998622955489,
-    "macro_precision": 0.7619677412984126,
-    "macro_recall": 0.7144812613358903,
-    "hamming_loss": 0.031480194579569146,
-    "subset_accuracy": 0.7588603196664351
+    "macro_f1": 0.8632804781631109,
+    "micro_f1": 0.8902445938019318,
+    "weighted_f1": 0.8899149513141312,
+    "macro_precision": 0.8569671037000545,
+    "macro_recall": 0.8738275430807042,
+    "hamming_loss": 0.02567497403946,
+    "subset_accuracy": 0.8071131879543095
+  },
+  "test_metrics_issue_std": {
+    "macro_f1": 0.0061423752843997,
+    "micro_f1": 0.0011916435816014,
+    "weighted_f1": 0.0010499076176425,
+    "macro_precision": 0.0041314943523424,
+    "macro_recall": 0.0118512076590958,
+    "hamming_loss": 0.000294855054299,
+    "subset_accuracy": 0.000899299484719
+  },
+  "validation_metrics_issue": {
+    "macro_f1": 0.846539317637168,
+    "micro_f1": 0.8810997976279277,
+    "weighted_f1": 0.8795714985091939,
+    "macro_precision": 0.8425409397480307,
+    "macro_recall": 0.8562415208457592,
+    "hamming_loss": 0.0275430359937402,
+    "subset_accuracy": 0.7965571205007825
+  },
+  "train_metrics_issue": {
+    "macro_f1": 0.9851187387441536,
+    "micro_f1": 0.9876642867056638,
+    "weighted_f1": 0.9876554517473972,
+    "macro_precision": 0.9868240154539468,
+    "macro_recall": 0.9837453250927212,
+    "hamming_loss": 0.002818591677208,
+    "subset_accuracy": 0.9731763484804254
   },
   "test_metrics_severity": {
-    "macro_f1": 0.9046712616492116,
-    "weighted_f1": 0.9033601325431211,
-    "macro_precision": 0.9107043379873923,
-    "macro_recall": 0.9002940695288313,
-    "accuracy": 0.9039913700107874
+    "accuracy": 0.8997289972899729,
+    "macro_f1": 0.882749653338216,
+    "weighted_f1": 0.8995320111204124,
+    "macro_precision": 0.8875267201798985,
+    "macro_recall": 0.8794057035932245
+  },
+  "test_metrics_severity_std": {
+    "accuracy": 0.0067750677506774,
+    "macro_f1": 0.0079965907285398,
+    "weighted_f1": 0.0069037696246365,
+    "macro_precision": 0.0094284486990947,
+    "macro_recall": 0.0145735302736279
+  },
+  "validation_metrics_severity": {
+    "accuracy": 0.901124111034641,
+    "macro_f1": 0.8882832423238519,
+    "weighted_f1": 0.9010442875243846,
+    "macro_precision": 0.8827712043816506,
+    "macro_recall": 0.8954713051022324
+  },
+  "train_metrics_severity": {
+    "accuracy": 0.96264686637649,
+    "macro_f1": 0.9483775404422704,
+    "weighted_f1": 0.9626435437965254,
+    "macro_precision": 0.944800032831822,
+    "macro_recall": 0.95248377671476
   }
 }

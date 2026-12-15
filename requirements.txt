@@ -1,13 +1,13 @@
 # Dashboard
 streamlit>=1.40
-pandas>=2.1,<2.3
-numpy==1.26.4
+pandas>=2.2
+numpy>=2.0
 
-# Linear SVM + TF-IDF: artefak .joblib dilatih dengan scikit-learn 1.4.2,
+# Linear SVM + TF-IDF: artefak .joblib (model/svm_tfidf/) dilatih ulang dengan scikit-learn 1.10.0,
 # jadi versi dikunci agar model bisa dibuka tanpa error/peringatan.
-# (scikit-learn 1.4.2 butuh numpy < 2 dan scipy lama)
-scikit-learn==1.4.2
-scipy==1.13.1
+# scikit-learn 1.10.0 membutuhkan Python 3.12 atau lebih baru.
+scikit-learn==1.10.0
+scipy>=1.13
 joblib
 
 # Transformer (IndoBERT, XLM-RoBERTa, mBERT); model diunduh dari Hugging Face Hub

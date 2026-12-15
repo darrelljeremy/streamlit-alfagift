@@ -1,3 +1,4 @@
+# [Sel 3] Modul severity_percat.py (dipakai juga oleh app.py)
 """Model severity per (review, kategori) berbasis LinearSVC + TF-IDF.
 
 File ini dipakai bersama oleh notebook training DAN app.py agar joblib bisa
@@ -116,6 +117,34 @@ class CategorySeverityModel:
                 labels[mask] = m.classes_[b]
                 margins[mask] = d[np.arange(d.shape[0]), b]
         return labels, margins
+
+    def decision_scores(self, X, cats):
+        """Skor margin per kelas (n, 4) urut SEVERITY_ORDER; NaN untuk kelas yang tidak dikenal model
+        (mis. model per kategori hanya melihat sebagian kelas). Prediksi tetap memakai predict()."""
+        cats = np.asarray(cats)
+        n = X.shape[0]
+        col = {c: i for i, c in enumerate(SEVERITY_ORDER)}
+        out = np.full((n, len(SEVERITY_ORDER)), np.nan)
+
+        def put(mask, classes, d):
+            for j, c in enumerate(classes):
+                out[mask, col[str(c)]] = d[:, j]
+
+        everyone = np.ones(n, dtype=bool)
+        if self.mode in ("shared", "augmented"):
+            put(everyone, self.model_.classes_, self._decision(self.model_, self._features(X, cats)))
+            return out
+        put(everyone, self.global_.classes_, self._decision(self.global_, self._features_shared(X, cats)))
+        for c, m in self.cat_models_.items():
+            mask = cats == c
+            if not mask.any():
+                continue
+            out[mask, :] = np.nan
+            if isinstance(m, str):
+                out[mask, col[m]] = 0.0
+            else:
+                put(mask, m.classes_, self._decision(m, X[mask]))
+        return out
 
     @staticmethod
     def _decision(model, X):

@@ -1,5 +1,5 @@
 ﻿,predicted_LOW,predicted_MEDIUM,predicted_HIGH,predicted_BLOCKER
-actual_LOW,95,1,0,10
-actual_MEDIUM,1,528,17,14
-actual_HIGH,3,37,442,51
-actual_BLOCKER,3,17,24,611
+actual_LOW,42,5,0,0
+actual_MEDIUM,8,557,16,32
+actual_HIGH,0,15,229,26
+actual_BLOCKER,0,19,17,510

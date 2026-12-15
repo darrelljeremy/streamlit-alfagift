@@ -5,11 +5,15 @@ Cara kerja singkat:
   2. Tiap model memprediksi kategori issue (bisa lebih dari satu).
   3. Severity diprediksi untuk setiap kategori yang terprediksi.
   4. Hasil bisa disimpan ke database untuk tindak lanjut.
+  5. Unggah massal: berkas CSV/Excel berisi banyak ulasan diprediksi sekaligus, lalu hasilnya
+     dapat diunduh sebagai CSV/Excel (mis. berkas ekspor ulasan dari Zendesk).
 
 Letak file:
   model/svm_tfidf/   -> file .joblib SVM (butuh severity_percat.py di folder yang sama dengan app.py)
   model/<transformer>/ -> folder model Transformer (issue dan severity)
-  results/<model>/   -> file hasil eksperimen (summary .json dan prediksi uji .csv)
+  results/<model>/   -> file hasil eksperimen untuk halaman Evaluasi & Benchmark:
+                        <model>_experiment_summary.json (metrik test = rata-rata seed),
+                        classification report, confusion matrix, dan prediksi uji (seed 42)
 Jalankan dengan:  streamlit run app.py
 """
 from __future__ import annotations
@@ -1340,6 +1344,153 @@ def run_prediction(
     return predict_transformer(model_key, text_norm, threshold, fallback, device_pref, low_memory)
 
 
+# =====================================================================
+# Prediksi massal (unggah CSV/Excel)
+# =====================================================================
+BULK_MAX_ROWS = 2000  # batas baris per unggahan agar server tidak kehabisan waktu/memori
+BULK_BATCH_SIZE = 16  # jumlah teks per batch untuk model Transformer
+BULK_TEXT_CANDIDATES = ["text_norm", "review", "ulasan", "content", "comment", "description", "text", "teks", "isi"]
+
+
+# Prediksi SVM untuk banyak teks sekaligus (satu kali vektorisasi).
+def predict_svm_batch(texts: list[str]) -> list[dict[str, Any]]:
+    bundle = get_svm_bundle()
+    X = bundle["vectorizer"].transform(texts)
+    indicator = bundle["issue_model"].predict(X)
+    margins = np.asarray(bundle["issue_model"].decision_function(X))
+    labels = bundle["issue_labels"]
+    out: list[dict[str, Any]] = [
+        {"issues": [(labels[j], float(margins[i, j])) for j, v in enumerate(row) if int(v) == 1], "severity": []}
+        for i, row in enumerate(indicator)
+    ]
+    pairs = [(i, c) for i, r in enumerate(out) for c, _ in r["issues"] if c in bundle["severity_categories"]]
+    if pairs:
+        rows = [i for i, _ in pairs]
+        sev, sev_margin = bundle["severity_model"].predict_with_margin(X[rows], np.array([c for _, c in pairs]))
+        for (i, c), lab, m in zip(pairs, sev, sev_margin):
+            out[i]["severity"].append((c, str(lab), float(m)))
+    return out
+
+
+# Prediksi Transformer untuk banyak teks: issue per batch, lalu severity per pasangan (ulasan, kategori).
+def predict_transformer_batch(
+    model_key: str,
+    texts: list[str],
+    threshold: float,
+    fallback: bool,
+    device_pref: str,
+    progress: Any = None,
+) -> list[dict[str, Any]]:
+    status = model_status(model_key)
+    if not status["ready"]:
+        raise FileNotFoundError(f"Model {MODEL_NAMES[model_key]} belum terhubung.")
+    device = resolve_device(device_pref)
+    _, summary = find_summary(model_key)
+    max_length = int((summary or {}).get("max_length") or DEFAULT_MAX_LENGTH)
+    issue_labels = status["tasks"]["issue"]["labels"]
+    severity_labels = status["tasks"]["severity"]["labels"]
+    n = len(texts)
+
+    head = get_head(model_key, "issue", device)
+    decisions = []
+    for start in range(0, n, BULK_BATCH_SIZE):
+        logits = run_logits(head, texts[start : start + BULK_BATCH_SIZE], max_length, len(issue_labels))
+        decisions += [decide_issues(row, issue_labels, threshold, fallback) for row in logits]
+        if progress:
+            progress(min(start + BULK_BATCH_SIZE, n) / n * 0.5)
+    out: list[dict[str, Any]] = [{"issues": list(d["selected"]), "severity": []} for d in decisions]
+
+    pairs = [(i, c) for i, r in enumerate(out) for c, _ in r["issues"]]
+    if pairs:
+        head = get_head(model_key, "severity", device)
+        for start in range(0, len(pairs), BULK_BATCH_SIZE):
+            chunk = pairs[start : start + BULK_BATCH_SIZE]
+            logits = run_logits(
+                head, [build_severity_text(texts[i], c) for i, c in chunk], max_length, len(severity_labels)
+            )
+            for (i, c), sev in zip(chunk, decide_severity(logits, severity_labels)):
+                out[i]["severity"].append((c, sev["severity"], sev["score"]))
+            if progress:
+                progress(0.5 + min(start + BULK_BATCH_SIZE, len(pairs)) / len(pairs) * 0.5)
+    elif progress:
+        progress(1.0)
+    return out
+
+
+# Baca berkas unggahan (CSV atau Excel) menjadi DataFrame.
+def read_bulk_file(uploaded: Any, sheet: str | None = None) -> pd.DataFrame:
+    name = uploaded.name.lower()
+    data = uploaded.getvalue()
+    if name.endswith((".xlsx", ".xls")):
+        return pd.read_excel(io.BytesIO(data), sheet_name=sheet or 0)
+    for enc in ("utf-8-sig", "latin-1"):
+        try:
+            return pd.read_csv(io.BytesIO(data), sep=None, engine="python", encoding=enc)
+        except UnicodeDecodeError:
+            continue
+    raise ValueError("Berkas CSV tidak dapat dibaca (encoding tidak dikenali).")
+
+
+# Tebak kolom teks ulasan dari nama kolom.
+def guess_text_column(columns_: list[str]) -> int:
+    lower = [str(c).strip().lower() for c in columns_]
+    for cand in BULK_TEXT_CANDIDATES:
+        if cand in lower:
+            return lower.index(cand)
+    return 0
+
+
+# Susun tabel hasil prediksi massal: satu baris per ulasan per model, dan satu baris per pasangan kategori.
+def build_bulk_tables(
+    source: pd.DataFrame, text_col: str, id_col: str | None, model_texts: list[str], results: dict[str, list]
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    review_rows, detail_rows = [], []
+    for key, preds in results.items():
+        for idx, (pred, model_text) in enumerate(zip(preds, model_texts)):
+            rid = str(source.iloc[idx][id_col]) if id_col else str(idx + 1)
+            sev_by_cat = {c: (s, sc) for c, s, sc in pred["severity"]}
+            issues = [c for c, _ in pred["issues"]]
+            review_rows.append(
+                {
+                    "ID Ulasan": rid,
+                    "Model": MODEL_NAMES[key],
+                    "Teks Ulasan": source.iloc[idx][text_col],
+                    "Teks Dipakai Model": model_text,
+                    "Kategori Issue": " | ".join(issues) if issues else NO_LABEL_TEXT,
+                    "Jumlah Kategori": len(issues),
+                    "Severity per Kategori": " | ".join(f"{c}: {sev_by_cat[c][0]}" for c in issues if c in sev_by_cat),
+                    "Severity Tertinggi": highest_severity([s for s, _ in sev_by_cat.values()]) or "",
+                }
+            )
+            for c, score in pred["issues"]:
+                s, sc = sev_by_cat.get(c, ("", None))
+                detail_rows.append(
+                    {
+                        "ID Ulasan": rid,
+                        "Model": MODEL_NAMES[key],
+                        "Kategori Issue": c,
+                        "Nama Kategori": ISSUE_DISPLAY.get(c, c),
+                        "Skor Issue": score,
+                        "Severity": s,
+                        "Skor Severity": sc,
+                    }
+                )
+    return pd.DataFrame(review_rows), pd.DataFrame(detail_rows)
+
+
+# Excel dua sheet untuk hasil prediksi massal.
+def bulk_excel_bytes(review_df: pd.DataFrame, detail_df: pd.DataFrame) -> bytes:
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        review_df.to_excel(writer, sheet_name="Hasil per Ulasan", index=False)
+        detail_df.to_excel(writer, sheet_name="Detail per Kategori", index=False)
+        for ws in writer.sheets.values():
+            ws.freeze_panes = "A2"
+            if ws.max_row > 1:
+                ws.auto_filter.ref = ws.dimensions
+    return buffer.getvalue()
+
+
 # Severity tertinggi dari daftar (LOW < MEDIUM < HIGH < BLOCKER).
 def highest_severity(labels: list[str]) -> str | None:
     labels = [l for l in labels if l in SEVERITY_RANK]
@@ -2109,6 +2260,7 @@ _ICON_PATHS = {
     "shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     "alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     "list": '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+    "upload": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
     "star": '<path d="M11.5 2.3a.6.6 0 0 1 1 0l2.3 4.7a2.1 2.1 0 0 0 1.6 1.2l5.1.7a.5.5 0 0 1 .3.9l-3.7 3.6a2.1 2.1 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2.1 2.1 0 0 0-2 0l-4.6 2.4a.5.5 0 0 1-.8-.6l.9-5.1a2.1 2.1 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.1-.7a2.1 2.1 0 0 0 1.6-1.2z"/>',
 }
 
@@ -3313,6 +3465,178 @@ def render_followup_history() -> None:
 
 
 # Halaman Komparasi Model: prediksi satu ulasan di semua model.
+# Unggah massal: prediksi banyak ulasan dari berkas CSV/Excel.
+def render_bulk_upload(settings: dict[str, Any]) -> None:
+    with keyed_container("card-bulk"):
+        md(
+            card_head(
+                "Unggah massal (CSV / Excel)",
+                "upload",
+                sub=(
+                    f"Prediksi banyak ulasan sekaligus, mis. berkas ekspor ulasan dari Zendesk. "
+                    f"Maksimal {fmt_int(BULK_MAX_ROWS)} baris per unggahan."
+                ),
+            )
+        )
+        uploaded = st.file_uploader(
+            "Pilih berkas ulasan", type=["csv", "xlsx"], key="bulk_file", label_visibility="collapsed"
+        )
+        if uploaded is None:
+            st.caption(
+                "Berkas harus memiliki satu kolom berisi teks ulasan (mis. text_norm, review, atau content). "
+                "Kolom ID ulasan bersifat opsional."
+            )
+            return
+        sheet = None
+        if uploaded.name.lower().endswith(".xlsx"):
+            try:
+                sheets = pd.ExcelFile(io.BytesIO(uploaded.getvalue())).sheet_names
+            except Exception as exc:  # noqa: BLE001
+                st.error(f"Berkas Excel tidak dapat dibuka: {exc}")
+                return
+            if len(sheets) > 1:
+                sheet = st.selectbox("Sheet", sheets, key="bulk_sheet")
+        try:
+            source = read_bulk_file(uploaded, sheet)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"Berkas tidak dapat dibaca: {exc}")
+            return
+        if source.empty:
+            st.warning("Berkas tidak berisi baris data.")
+            return
+        cols = [str(c) for c in source.columns]
+        source.columns = cols
+        c1, c2 = columns(2)
+        text_col = c1.selectbox("Kolom teks ulasan", cols, index=guess_text_column(cols), key="bulk_text_col")
+        id_options = ["(nomor baris)"] + cols
+        id_guess = next((i for i, c in enumerate(id_options) if c.lower() in ("review_id", "id", "ticket_id")), 0)
+        id_choice = c2.selectbox("Kolom ID ulasan (opsional)", id_options, index=id_guess, key="bulk_id_col")
+        c3, c4 = columns(2)
+        models = c3.multiselect(
+            "Model", MODEL_ORDER, default=[MODEL_ORDER[0]], format_func=lambda k: MODEL_NAMES[k], key="bulk_models"
+        )
+        default_mode = TEXT_MODE_NORMALIZED if text_col.lower() == "text_norm" else TEXT_MODE_RAW
+        mode = c4.radio(
+            "Format teks",
+            [TEXT_MODE_RAW, TEXT_MODE_NORMALIZED],
+            index=[TEXT_MODE_RAW, TEXT_MODE_NORMALIZED].index(default_mode),
+            key="bulk_mode",
+            horizontal=True,
+        )
+        valid = source[source[text_col].notna() & source[text_col].astype(str).str.strip().ne("")]
+        skipped = len(source) - len(valid)
+        if len(valid) > BULK_MAX_ROWS:
+            st.warning(
+                f"Berkas berisi {fmt_int(len(valid))} ulasan; hanya {fmt_int(BULK_MAX_ROWS)} baris pertama yang diproses."
+            )
+            valid = valid.head(BULK_MAX_ROWS)
+        valid = valid.reset_index(drop=True)
+        st.caption(
+            f"{fmt_int(len(valid))} ulasan siap diprediksi"
+            + (f" • {fmt_int(skipped)} baris kosong dilewati" if skipped else "")
+            + f" • threshold issue {DEFAULT_THRESHOLD:.2f}".replace(".", ",")
+        )
+        if mode == TEXT_MODE_RAW and not NORMALIZER_VERIFIED:
+            md(
+                note(
+                    "<b>Preprocessing belum terverifikasi.</b> Untuk ulasan mentah, aplikasi hanya membuang spasi di tepi, "
+                    "sehingga hasilnya dapat berbeda dari evaluasi pada <code>text_norm</code>.",
+                    "warn",
+                )
+            )
+        show_df(valid.head(5), hide_index=True)
+        if not show_button("Prediksi massal", type="primary", disabled=not models or valid.empty, key="bulk_go"):
+            stored = st.session_state.get("bulk_result")
+            if stored and stored.get("file") == uploaded.name:
+                _render_bulk_result(stored)
+            return
+
+        raw_texts = valid[text_col].astype(str).tolist()
+        model_texts = [t.strip() if mode == TEXT_MODE_NORMALIZED else normalize_review_text(t) for t in raw_texts]
+        results: dict[str, list] = {}
+        errors: list[str] = []
+        started = time.time()
+        for key in models:
+            bar_ = st.progress(0.0, text=f"Memproses {MODEL_NAMES[key]}…")
+            try:
+                if key == "svm_tfidf":
+                    results[key] = predict_svm_batch(model_texts)
+                else:
+                    results[key] = predict_transformer_batch(
+                        key,
+                        model_texts,
+                        DEFAULT_THRESHOLD,
+                        False,
+                        settings.get("device_pref", "auto"),
+                        progress=lambda f, b=bar_, k=key: b.progress(min(f, 1.0), text=f"Memproses {MODEL_NAMES[k]}…"),
+                    )
+                bar_.progress(1.0, text=f"{MODEL_NAMES[key]} selesai")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{MODEL_NAMES[key]}: {type(exc).__name__}: {exc}")
+                bar_.empty()
+            if settings.get("low_memory"):
+                release_transformers()
+        id_col = None if id_choice == "(nomor baris)" else id_choice
+        review_df, detail_df = build_bulk_tables(valid, text_col, id_col, model_texts, results)
+        stored = {
+            "file": uploaded.name,
+            "review_df": review_df,
+            "detail_df": detail_df,
+            "errors": errors,
+            "seconds": time.time() - started,
+            "n": len(valid),
+        }
+        st.session_state["bulk_result"] = stored
+        _render_bulk_result(stored)
+
+
+# Tampilkan ringkasan dan tombol unduh hasil prediksi massal.
+def _render_bulk_result(stored: dict[str, Any]) -> None:
+    for err in stored["errors"]:
+        st.error(err)
+    review_df, detail_df = stored["review_df"], stored["detail_df"]
+    if review_df.empty:
+        return
+    st.success(
+        f"{fmt_int(stored['n'])} ulasan diprediksi dalam {fmt_duration(stored['seconds'])}."
+    )
+    summary = (
+        detail_df.groupby(["Model", "Kategori Issue"]).size().unstack(fill_value=0)
+        if not detail_df.empty
+        else pd.DataFrame()
+    )
+    if not summary.empty:
+        st.caption("Jumlah ulasan per kategori issue terprediksi")
+        show_df(summary)
+    sev = review_df[review_df["Severity Tertinggi"] != ""]
+    if not sev.empty:
+        st.caption("Jumlah ulasan per severity tertinggi")
+        show_df(
+            sev.groupby(["Model", "Severity Tertinggi"]).size().unstack(fill_value=0).reindex(
+                columns=[s for s in SEVERITY_LABELS if s in set(sev["Severity Tertinggi"])]
+            )
+        )
+    show_df(review_df.head(1000), hide_index=True)
+    if len(review_df) > 1000:
+        st.caption(f"Menampilkan 1.000 dari {fmt_int(len(review_df))} baris; unduh berkas untuk melihat semuanya.")
+    stem = Path(stored["file"]).stem
+    d1, d2 = columns(2)
+    d1.download_button(
+        "Unduh hasil (.csv)",
+        data=export_csv_bytes(review_df),
+        file_name=f"prediksi_massal_{stem}.csv",
+        mime="text/csv",
+        key="bulk_dl_csv",
+    )
+    d2.download_button(
+        "Unduh hasil (.xlsx)",
+        data=bulk_excel_bytes(review_df, detail_df),
+        file_name=f"prediksi_massal_{stem}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        key="bulk_dl_xlsx",
+    )
+
+
 def page_comparison(settings: dict[str, Any]) -> None:
     init_state()
     summary = model_status_summary()
@@ -3449,6 +3773,7 @@ def page_comparison(settings: dict[str, Any]) -> None:
             )
         )
         render_followup_form(store)
+    render_bulk_upload(settings)
     render_followup_history()
     save_state()
 
@@ -3697,7 +4022,7 @@ def _bm_details(summaries: dict[str, Any], t_tr: int | None) -> None:
     md(
         _h(
             f'<div class="bm-muted" style="margin-bottom:12px">Test set: {esc(test_txt)} • threshold 0,50 untuk Transformer • '
-            f"One-vs-Rest untuk Linear SVM • angka dibaca dari folder results/</div>"
+            f"One-vs-Rest untuk Linear SVM • angka dibaca dari folder results/</div><div class='bm-muted' style='margin-bottom:12px'>Kartu dan tabel metrik = rata-rata seed (IndoBERT dan mBERT 3 seed, XLM-RoBERTa 2 seed, SVM satu pelatihan). Classification report, confusion matrix, dan prediksi uji = seed 42.</div>"
         )
     )
     view = st.selectbox("Bagian detail", _BM_DETAIL_OPTIONS, key="bm_detail_view")
@@ -3916,12 +4241,12 @@ def render_artifacts_section() -> None:
                     st.warning(out["message"])
                 elif out["all_match"]:
                     st.success(
-                        f"Cocok: {fmt_int(out['issue_match'])}/{fmt_int(out['n'])} prediksi issue dan {fmt_int(out['severity_match'])}/{fmt_int(out['n'])} prediksi severity sama dengan {out['source']}."
+                        f"Cocok: {fmt_int(out['issue_match'])}/{fmt_int(out['n'])} prediksi issue dan {fmt_int(out['severity_match'])}/{fmt_int(out['n_severity'])} prediksi severity sama dengan {out['source']}."
                     )
                 else:
                     st.error(
-                        f"Tidak cocok: issue {fmt_int(out['issue_match'])}/{fmt_int(out['n'])}, severity {fmt_int(out['severity_match'])}/{fmt_int(out['n'])}. "
-                        f"Pasang scikit-learn {bundle['trained_with'] or '1.4.2'} lalu ulangi."
+                        f"Tidak cocok: issue {fmt_int(out['issue_match'])}/{fmt_int(out['n'])}, severity {fmt_int(out['severity_match'])}/{fmt_int(out['n_severity'])}. "
+                        f"Pasang scikit-learn {bundle['trained_with'] or '1.10.0'} lalu ulangi."
                     )
             except Exception as exc:  # noqa: BLE001
                 st.error(f"Uji reproduksi gagal: {type(exc).__name__}: {exc}")

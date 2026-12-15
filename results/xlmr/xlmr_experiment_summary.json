@@ -1,71 +1,105 @@
 {
-  "model_name": "xlm-roberta-base",
-  "task_setup": {
-    "issue": "multi-label, 10 issue classes, evaluated per unique review_id",
-    "severity": "4-class classification per review_id-category pair; input includes category"
-  },
-  "csv_path": "/content/alfagift_issue_labeled_merged.csv",
-  "split_source": "/content/drive/MyDrive/IndoBERT_Alfagift_Outputs/review_id_split.csv",
-  "max_length": 128,
-  "batch_size": 16,
-  "tuning_fraction": 0.25,
-  "learning_rate_candidates": [
-    1e-05,
-    2e-05,
-    3e-05,
-    5e-05
+  "model": "xlm_roberta",
+  "deskripsi": "XLM-RoBERTa (rata-rata 2 seed: 42, 43)",
+  "seeds": [
+    42,
+    43
   ],
-  "max_epochs": 30,
-  "early_stopping_patience": 2,
-  "early_stopping_metric": "validation_macro_f1",
-  "best_params": {
-    "issue": {
-      "learning_rate": 5e-05,
-      "epochs": 13,
-      "best_epoch": 13,
-      "stopped_epoch": 15,
-      "validation_macro_f1": 0.7043596975578048,
-      "max_epochs": 30,
-      "early_stopping_patience": 2,
-      "tuning_fraction": 0.25
-    },
-    "severity": {
-      "learning_rate": 1e-05,
-      "epochs": 5,
-      "best_epoch": 5,
-      "stopped_epoch": 7,
-      "validation_macro_f1": 0.8741395281145127,
-      "max_epochs": 30,
-      "early_stopping_patience": 2,
-      "tuning_fraction": 0.25
-    }
+  "n_seeds": 2,
+  "sumber": "01_RINGKASAN/summary_metrics.csv (kolom mean) dari folder hasil model",
+  "catatan": "test_metrics_* = rata-rata seed (sama dengan tabel Subbab 4.5). Classification report, confusion matrix, dan prediksi uji = seed 42.",
+  "max_length": 128,
+  "threshold": 0.5,
+  "issue_labels": [
+    "ACCOUNT",
+    "INSTALL_UPDATE",
+    "LOCATION",
+    "ORDER",
+    "OTHER",
+    "PAYMENT",
+    "RECEIPT_NOTIF",
+    "SYSTEM",
+    "UI_FEATURE",
+    "VOUCHER"
+  ],
+  "severity_labels": [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "BLOCKER"
+  ],
+  "split_review_counts": {
+    "train": 10277,
+    "validation": 1278,
+    "test": 1284
+  },
+  "split_severity_annotation_counts": {
+    "train": 11717,
+    "validation": 1453,
+    "test": 1476
   },
   "test_metrics_issue": {
-    "macro_f1": 0.7324842428590904,
-    "micro_f1": 0.8704051515964583,
-    "weighted_f1": 0.8703820890636047,
-    "macro_precision": 0.7254545846828198,
-    "macro_recall": 0.7411260428394649,
-    "hamming_loss": 0.03356497567755386,
-    "subset_accuracy": 0.7477414871438499,
-    "exact_match_errors": 363
+    "macro_f1": 0.8601753577630922,
+    "micro_f1": 0.8873931017674812,
+    "weighted_f1": 0.887504576963204,
+    "macro_precision": 0.856788430037851,
+    "macro_recall": 0.8656258313801666,
+    "hamming_loss": 0.02601246105919,
+    "subset_accuracy": 0.808411214953271
+  },
+  "test_metrics_issue_std": {
+    "macro_f1": 0.0047450835352727,
+    "micro_f1": 0.0056143163665147,
+    "weighted_f1": 0.0051488352363875,
+    "macro_precision": 0.0070530870664246,
+    "macro_recall": 0.0038181382769348,
+    "hamming_loss": 0.0013216949181056,
+    "subset_accuracy": 0.0110141243175474
+  },
+  "validation_metrics_issue": {
+    "macro_f1": 0.8533442779150748,
+    "micro_f1": 0.8854879231515264,
+    "weighted_f1": 0.8849871178281788,
+    "macro_precision": 0.8423061588697773,
+    "macro_recall": 0.8675687486820567,
+    "hamming_loss": 0.0263693270735524,
+    "subset_accuracy": 0.8172926447574336
+  },
+  "train_metrics_issue": {
+    "macro_f1": 0.9642518729526384,
+    "micro_f1": 0.9703525862016156,
+    "weighted_f1": 0.9703709235281172,
+    "macro_precision": 0.9633635544486828,
+    "macro_recall": 0.9655196756795807,
+    "hamming_loss": 0.0067772696312153,
+    "subset_accuracy": 0.9426875547338718
   },
   "test_metrics_severity": {
-    "macro_f1": 0.8972778729546471,
-    "weighted_f1": 0.9005788827082455,
-    "macro_precision": 0.9006952087627118,
-    "macro_recall": 0.8961662901386035,
-    "accuracy": 0.901294498381877,
-    "incorrect_predictions": 183
+    "accuracy": 0.9027777777777778,
+    "macro_f1": 0.8871880163818471,
+    "weighted_f1": 0.9026975238560284,
+    "macro_precision": 0.8917760665622251,
+    "macro_recall": 0.8833603191300772
   },
-  "split_counts_review_level": {
-    "train": 11515,
-    "validation": 1419,
-    "test": 1439
+  "test_metrics_severity_std": {
+    "accuracy": 0.0052697659844525,
+    "macro_f1": 0.015735320145689,
+    "weighted_f1": 0.0052367000959062,
+    "macro_precision": 0.0153125640538522,
+    "macro_recall": 0.01672004418104
   },
-  "split_counts_severity_annotations": {
-    "train": 14801,
-    "validation": 1853,
-    "test": 1854
+  "validation_metrics_severity": {
+    "accuracy": 0.905712319339298,
+    "macro_f1": 0.8884894217074274,
+    "weighted_f1": 0.9056002365744498,
+    "macro_precision": 0.8872541506081177,
+    "macro_recall": 0.8912760205156167
+  },
+  "train_metrics_severity": {
+    "accuracy": 0.9755056755142102,
+    "macro_f1": 0.961508987991205,
+    "weighted_f1": 0.9755125501974696,
+    "macro_precision": 0.9585981857813466,
+    "macro_recall": 0.9652426340113064
   }
 }

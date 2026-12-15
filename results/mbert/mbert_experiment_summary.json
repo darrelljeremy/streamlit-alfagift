@@ -1,71 +1,106 @@
 {
-  "model_name": "bert-base-multilingual-cased",
-  "task_setup": {
-    "issue": "multi-label, 10 issue classes, evaluated per unique review_id",
-    "severity": "4-class classification per review_id-category pair; input includes category"
-  },
-  "csv_path": "/content/alfagift_issue_labeled_merged.csv",
-  "split_source": "new iterative multilabel split (seed=42)",
-  "max_length": 128,
-  "batch_size": 16,
-  "tuning_fraction": 0.25,
-  "learning_rate_candidates": [
-    1e-05,
-    2e-05,
-    3e-05,
-    5e-05
+  "model": "mbert",
+  "deskripsi": "mBERT (rata-rata 3 seed: 42, 43, 44)",
+  "seeds": [
+    42,
+    43,
+    44
   ],
-  "max_epochs": 30,
-  "early_stopping_patience": 2,
-  "early_stopping_metric": "validation_macro_f1",
-  "best_params": {
-    "issue": {
-      "learning_rate": 3e-05,
-      "epochs": 12,
-      "best_epoch": 12,
-      "stopped_epoch": 14,
-      "validation_macro_f1": 0.7096473992367794,
-      "max_epochs": 30,
-      "early_stopping_patience": 2,
-      "tuning_fraction": 0.25
-    },
-    "severity": {
-      "learning_rate": 3e-05,
-      "epochs": 4,
-      "best_epoch": 4,
-      "stopped_epoch": 6,
-      "validation_macro_f1": 0.8733731223116119,
-      "max_epochs": 30,
-      "early_stopping_patience": 2,
-      "tuning_fraction": 0.25
-    }
+  "n_seeds": 3,
+  "sumber": "01_RINGKASAN/summary_metrics.csv (kolom mean) dari folder hasil model",
+  "catatan": "test_metrics_* = rata-rata seed (sama dengan tabel Subbab 4.5). Classification report, confusion matrix, dan prediksi uji = seed 42.",
+  "max_length": 128,
+  "threshold": 0.5,
+  "issue_labels": [
+    "ACCOUNT",
+    "INSTALL_UPDATE",
+    "LOCATION",
+    "ORDER",
+    "OTHER",
+    "PAYMENT",
+    "RECEIPT_NOTIF",
+    "SYSTEM",
+    "UI_FEATURE",
+    "VOUCHER"
+  ],
+  "severity_labels": [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "BLOCKER"
+  ],
+  "split_review_counts": {
+    "train": 10277,
+    "validation": 1278,
+    "test": 1284
+  },
+  "split_severity_annotation_counts": {
+    "train": 11717,
+    "validation": 1453,
+    "test": 1476
   },
   "test_metrics_issue": {
-    "macro_f1": 0.739335752473189,
-    "micro_f1": 0.8745963401506996,
-    "weighted_f1": 0.8736383839636369,
-    "macro_precision": 0.7410216595265406,
-    "macro_recall": 0.7390060111268946,
-    "hamming_loss": 0.032383599722029185,
-    "subset_accuracy": 0.7553856845031272,
-    "exact_match_errors": 352
+    "macro_f1": 0.8332874967583687,
+    "micro_f1": 0.865942436422963,
+    "weighted_f1": 0.8652441001159646,
+    "macro_precision": 0.8342617874665076,
+    "macro_recall": 0.8401223541355778,
+    "hamming_loss": 0.0313084112149532,
+    "subset_accuracy": 0.7744029075804777
+  },
+  "test_metrics_issue_std": {
+    "macro_f1": 0.0159971977735145,
+    "micro_f1": 0.0093985412474549,
+    "weighted_f1": 0.0104044126003908,
+    "macro_precision": 0.0141318025471161,
+    "macro_recall": 0.027454693086726,
+    "hamming_loss": 0.0021071260527209,
+    "subset_accuracy": 0.0177995428000228
+  },
+  "validation_metrics_issue": {
+    "macro_f1": 0.829716102984119,
+    "micro_f1": 0.8679412327069431,
+    "weighted_f1": 0.8658746389043642,
+    "macro_precision": 0.8316017036982867,
+    "macro_recall": 0.836705977413042,
+    "hamming_loss": 0.0305425143453312,
+    "subset_accuracy": 0.7811684924360981
+  },
+  "train_metrics_issue": {
+    "macro_f1": 0.939194308551237,
+    "micro_f1": 0.955732583748096,
+    "weighted_f1": 0.9554484191824664,
+    "macro_precision": 0.9421549032788232,
+    "macro_recall": 0.9394760262059306,
+    "hamming_loss": 0.0101715805520417,
+    "subset_accuracy": 0.9122960656482112
   },
   "test_metrics_severity": {
-    "macro_f1": 0.9048497114727243,
-    "weighted_f1": 0.9083683518704367,
-    "macro_precision": 0.9134701963601738,
-    "macro_recall": 0.8984750460231885,
-    "accuracy": 0.9088457389428263,
-    "incorrect_predictions": 169
+    "accuracy": 0.8927280939476061,
+    "macro_f1": 0.8701518828596925,
+    "weighted_f1": 0.8920730001554064,
+    "macro_precision": 0.8831677872005653,
+    "macro_recall": 0.8604993082669433
   },
-  "split_counts_review_level": {
-    "train": 11515,
-    "validation": 1419,
-    "test": 1439
+  "test_metrics_severity_std": {
+    "accuracy": 0.0025649992528456,
+    "macro_f1": 0.0064463796723817,
+    "weighted_f1": 0.0022443157229543,
+    "macro_precision": 0.0067732356061799,
+    "macro_recall": 0.0075732797519189
   },
-  "split_counts_severity_annotations": {
-    "train": 14801,
-    "validation": 1853,
-    "test": 1854
+  "validation_metrics_severity": {
+    "accuracy": 0.8965359027299838,
+    "macro_f1": 0.8779115506537961,
+    "weighted_f1": 0.89628201437835,
+    "macro_precision": 0.8733299831022071,
+    "macro_recall": 0.8855419997323493
+  },
+  "train_metrics_severity": {
+    "accuracy": 0.9712668202896078,
+    "macro_f1": 0.9543350422300596,
+    "weighted_f1": 0.9712654635955628,
+    "macro_precision": 0.9500627082698466,
+    "macro_recall": 0.9596760168462244
   }
 }

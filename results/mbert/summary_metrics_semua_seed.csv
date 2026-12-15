@@ -1,0 +1,104 @@
+﻿model,final_mode,task,split,metric,seed_42,seed_43,seed_44,mean,std,n_seeds,keterangan
+mbert,train_only,issue,train,macro_f1,0.9618933805808659,0.9531907381266909,0.9024988069461537,0.939194308551237,0.032075752133937506,3,"multi-label, level ulasan"
+mbert,train_only,issue,train,micro_f1,0.9738078111115812,0.9664084898797553,0.9269814502529511,0.9557325837480959,0.025172569328828234,3,"multi-label, level ulasan"
+mbert,train_only,issue,train,weighted_f1,0.9740039306365837,0.9662110160265867,0.9261303108842287,0.9554484191824665,0.02568746747287616,3,"multi-label, level ulasan"
+mbert,train_only,issue,train,macro_precision,0.9563025158724846,0.9590732120356001,0.9110889819283852,0.9421549032788233,0.026939520992786452,3,"multi-label, level ulasan"
+mbert,train_only,issue,train,macro_recall,0.9687169289258113,0.948888869610013,0.9008222800819677,0.9394760262059306,0.03491234811810197,3,"multi-label, level ulasan"
+mbert,train_only,issue,train,hamming_loss,0.006023158509292595,0.007638415880120658,0.016853167266712075,0.010171580552041775,0.005842513574031948,3,"multi-label, level ulasan"
+mbert,train_only,issue,train,subset_accuracy,0.9431740780383381,0.9337355259316922,0.8599785929746034,0.9122960656482113,0.045553375579453395,3,"multi-label, level ulasan"
+mbert,train_only,severity,train,accuracy,0.9696167961082188,0.9813092088418537,0.9628744559187505,0.9712668202896078,0.009327484316971056,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,train,macro_f1,0.9520960911880719,0.967795244428959,0.943113791073148,0.9543350422300595,0.012492125970589744,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,train,weighted_f1,0.9696124950568374,0.9813220088509838,0.9628618868788673,0.9712654635955628,0.009340409763434686,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,train,macro_precision,0.9475496872390871,0.9661053554929263,0.9365330820775266,0.9500627082698466,0.01494544394672065,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,train,macro_recall,0.9574978321698053,0.9695346243875985,0.9519955939812699,0.9596760168462245,0.008970103860155183,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,issue,validation,macro_f1,0.8435759798081458,0.8311418270944001,0.8144305020498115,0.829716102984119,0.014624952491183259,3,"multi-label, level ulasan"
+mbert,train_only,issue,validation,micro_f1,0.8759561024276687,0.8662770711584737,0.861590524534687,0.8679412327069431,0.007325949241865157,3,"multi-label, level ulasan"
+mbert,train_only,issue,validation,weighted_f1,0.8757800116189004,0.864070447618062,0.8577734574761301,0.8658746389043642,0.009137851370661823,3,"multi-label, level ulasan"
+mbert,train_only,issue,validation,macro_precision,0.8232922045421583,0.8459816422832267,0.8255312642694748,0.8316017036982867,0.012503612373854577,3,"multi-label, level ulasan"
+mbert,train_only,issue,validation,macro_recall,0.870317273090673,0.8253576582351829,0.8144430009132704,0.836705977413042,0.02961539859533451,3,"multi-label, level ulasan"
+mbert,train_only,issue,validation,hamming_loss,0.02918622848200313,0.030438184663536778,0.032003129890453834,0.030542514345331246,0.0014113457755314221,3,"multi-label, level ulasan"
+mbert,train_only,issue,validation,subset_accuracy,0.7856025039123631,0.7887323943661971,0.769170579029734,0.7811684924360981,0.0105076875735439,3,"multi-label, level ulasan"
+mbert,train_only,severity,validation,accuracy,0.8967653131452168,0.8940123881624226,0.8988300068823124,0.8965359027299838,0.002416988702191477,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,validation,macro_f1,0.8831477937448862,0.8743153112841318,0.8762715469323706,0.8779115506537961,0.004639008057721048,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,validation,weighted_f1,0.896499592651828,0.8938787351428675,0.8984677153403545,0.89628201437835,0.0023022141607698405,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,validation,macro_precision,0.8847807723759258,0.8692808674938844,0.8659283094368109,0.8733299831022071,0.010057352664834146,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,validation,macro_recall,0.8821225844016611,0.8802849558822777,0.8942184589131086,0.8855419997323493,0.007570001821687449,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,issue,test,macro_f1,0.8465723510150077,0.8377601414759633,0.815529997784135,0.8332874967583687,0.01599719777351453,3,"multi-label, level ulasan"
+mbert,train_only,issue,test,micro_f1,0.8759075907590759,0.86468200270636,0.8572377158034529,0.865942436422963,0.00939854124745494,3,"multi-label, level ulasan"
+mbert,train_only,issue,test,weighted_f1,0.8763741211965808,0.8635962026220155,0.8557619765292979,0.8652441001159646,0.010404412600390888,3,"multi-label, level ulasan"
+mbert,train_only,issue,test,macro_precision,0.8293524757488389,0.8501935289552082,0.8232393576954754,0.8342617874665076,0.014131802547116191,3,"multi-label, level ulasan"
+mbert,train_only,issue,test,macro_recall,0.8702443602703582,0.8336204825836223,0.8165022195527527,0.8401223541355778,0.027454693086726066,3,"multi-label, level ulasan"
+mbert,train_only,issue,test,hamming_loss,0.029283489096573207,0.03115264797507788,0.03348909657320872,0.031308411214953265,0.0021071260527209777,3,"multi-label, level ulasan"
+mbert,train_only,issue,test,subset_accuracy,0.7858255451713395,0.7834890965732088,0.7538940809968847,0.7744029075804777,0.0177995428000228,3,"multi-label, level ulasan"
+mbert,train_only,severity,test,accuracy,0.8909214092140921,0.8915989159891599,0.8956639566395664,0.8927280939476061,0.002564999252845688,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,test,macro_f1,0.8774492254081118,0.867774983844486,0.86523143932648,0.8701518828596925,0.006446379672381735,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,test,weighted_f1,0.890386915898413,0.8912116969629544,0.8946203876048516,0.8920730001554064,0.0022443157229543225,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,test,macro_precision,0.8895546697186926,0.8838836322384557,0.8760650596445475,0.8831677872005653,0.006773235606179905,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,severity,test,macro_recall,0.8687271025188834,0.8538198473605089,0.8589509749214375,0.8604993082669433,0.007573279751918911,3,kategori GOLD sebagai input (oracle)
+mbert,train_only,end_to_end,test,e2e_pair_micro_precision,0.7734877734877735,0.7817567567567567,0.765625,0.7736231767481767,0.00806673072235508,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_pair_micro_recall,0.8143631436314364,0.7838753387533876,0.7967479674796748,0.7983288166214996,0.015305256436185584,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_pair_micro_f1,0.7933993399339935,0.7828146143437078,0.7808764940239042,0.7856968161005352,0.006740603285111335,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_review_exact_match,0.706386292834891,0.7017133956386293,0.6884735202492211,0.6988577362409139,0.009291552527608167,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_review_issue_set_correct,0.7858255451713395,0.7834890965732088,0.7538940809968847,0.7744029075804777,0.0177995428000228,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_review_issue_ok_severity_wrong,0.0794392523364486,0.08177570093457943,0.06542056074766354,0.07554517133956386,0.00884565162897239,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_review_issue_set_wrong,0.21417445482866043,0.21651090342679127,0.24610591900311526,0.22559709241952233,0.017799542800022793,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_reviews,1284.0,1284.0,1284.0,1284.0,0.0,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_gold_pairs,1476.0,1476.0,1476.0,1476.0,0.0,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_pred_pairs,1554.0,1480.0,1536.0,1523.3333333333333,38.591881702416806,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_tp,1202.0,1157.0,1176.0,1178.3333333333333,22.5905584998099,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_severity_wrong,125.0,121.0,115.0,120.33333333333333,5.033222956847166,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_fp_issue,227.0,202.0,245.0,224.66666666666666,21.594752448994022,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_n_fn_issue,149.0,198.0,185.0,177.33333333333334,25.383721817994566,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_share_err_issue,0.7504990019960079,0.7677543186180422,0.7889908256880734,0.7690813821007079,0.019280195691448055,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,end_to_end,test,e2e_share_err_severity,0.249500998003992,0.23224568138195778,0.21100917431192662,0.23091861789929213,0.019280195691448,3,kategori HASIL PREDIKSI issue -> severity; split test
+mbert,train_only,baseline_severity_mode,train,accuracy,,,,0.5904241700093881,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,train,macro_f1,,,,0.549162949676858,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,train,weighted_f1,,,,0.5794852823300914,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,train,macro_precision,,,,0.58348409021313,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,train,macro_recall,,,,0.5444364403889108,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,validation,accuracy,,,,0.6008258774948383,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,validation,macro_f1,,,,0.5691985699781854,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,validation,weighted_f1,,,,0.5885515712674697,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,validation,macro_precision,,,,0.6120389059865461,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,validation,macro_recall,,,,0.5633707522952006,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,test,accuracy,,,,0.6036585365853658,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,test,macro_f1,,,,0.5626301318756582,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,test,weighted_f1,,,,0.5921649233707638,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,test,macro_precision,,,,0.6056573760575903,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,baseline_severity_mode,test,macro_recall,,,,0.5543482210779425,,0,modus severity per kategori (train); tanpa seed
+mbert,train_only,issue,gap_train_val,hamming_loss,-0.023163069972710535,-0.02279976878341612,-0.015149962623741759,-0.02037093379328947,0.004525141092106631,3,train - validation
+mbert,train_only,issue,gap_val_test,hamming_loss,-9.726061457007718e-05,-0.0007144633115411039,-0.0014859666827548856,-0.0007658968696220222,0.0006957802771895556,3,validation - test
+mbert,train_only,issue,gap_train_test,hamming_loss,-0.023260330587280612,-0.023514232094957226,-0.016635929306496645,-0.021136830662911495,0.0038999616996879456,3,train - test
+mbert,train_only,issue,gap_train_val,macro_f1,0.11831740077272013,0.12204891103229076,0.08806830489634221,0.1094782055671177,0.018635152997860654,3,train - validation
+mbert,train_only,issue,gap_val_test,macro_f1,-0.002996371206861914,-0.0066183143815632395,-0.0010994957343235523,-0.0035713937742495685,0.0028039843134429155,3,validation - test
+mbert,train_only,issue,gap_train_test,macro_f1,0.11532102956585821,0.11543059665072752,0.08696880916201866,0.10590681179286814,0.01640088287169529,3,train - test
+mbert,train_only,issue,gap_train_val,macro_precision,0.13301031133032626,0.11309156975237344,0.0855577176589104,0.1105531995805367,0.023827917531397427,3,train - validation
+mbert,train_only,issue,gap_val_test,macro_precision,-0.006060271206680512,-0.0042118866719814685,0.0022919065739993583,-0.0026600837682208742,0.004387002120937542,3,validation - test
+mbert,train_only,issue,gap_train_test,macro_precision,0.12695004012364575,0.10887968308039198,0.08784962423290976,0.10789311581231582,0.019568868565605912,3,train - test
+mbert,train_only,issue,gap_train_val,macro_recall,0.09839965583513832,0.12353121137483003,0.08637927916869736,0.10277004879288858,0.018957630854516978,3,train - validation
+mbert,train_only,issue,gap_val_test,macro_recall,7.291282031474111e-05,-0.00826282434843939,-0.0020592186394823297,-0.00341637672253566,0.004330419966173607,3,validation - test
+mbert,train_only,issue,gap_train_test,macro_recall,0.09847256865545306,0.11526838702639064,0.08432006052921504,0.09935367207035291,0.015492965683327274,3,train - test
+mbert,train_only,issue,gap_train_val,micro_f1,0.09785170868391246,0.1001314187212815,0.0653909257182641,0.0877913510411527,0.019432796001820005,3,train - validation
+mbert,train_only,issue,gap_val_test,micro_f1,4.851166859287659e-05,0.0015950684521137681,0.004352808731234115,0.001998796283980253,0.002180364745296806,3,validation - test
+mbert,train_only,issue,gap_train_test,micro_f1,0.09790022035250534,0.10172648717339527,0.06974373444949822,0.08979014732513295,0.017465797471958477,3,train - test
+mbert,train_only,issue,gap_train_val,subset_accuracy,0.157571574125975,0.14500313156549505,0.09080801394486948,0.13112757321211319,0.0354787483111736,3,train - validation
+mbert,train_only,issue,gap_val_test,subset_accuracy,-0.0002230412589764308,0.005243297792988377,0.01527649803284925,0.006765584855620399,0.007861103484276533,3,validation - test
+mbert,train_only,issue,gap_train_test,subset_accuracy,0.15734853286699857,0.15024642935848342,0.10608451197771873,0.13789315806773358,0.02777503272943667,3,train - test
+mbert,train_only,issue,gap_train_val,weighted_f1,0.09822391901768335,0.1021405684085247,0.0683568534080986,0.08957378027810221,0.018478461109302513,3,train - validation
+mbert,train_only,issue,gap_val_test,weighted_f1,-0.0005941095776803573,0.00047424499604642456,0.0020114809468322337,0.0006305387883994337,0.0013098077368467152,3,validation - test
+mbert,train_only,issue,gap_train_test,weighted_f1,0.09762980944000299,0.10261481340457113,0.07036833435493084,0.09020431906650166,0.01735834909315812,3,train - test
+mbert,train_only,severity,gap_train_val,accuracy,0.07285148296300203,0.08729682067943112,0.06404444903643813,0.07473091755962376,0.011739565688653055,3,train - validation
+mbert,train_only,severity,gap_val_test,accuracy,0.005843903931124661,0.0024134721732627096,0.003166050242745966,0.0038078087823777786,0.0018030130417525348,3,validation - test
+mbert,train_only,severity,gap_train_test,accuracy,0.0786953868941267,0.08971029285269383,0.0672104992791841,0.07853872634200154,0.011250714848803233,3,train - test
+mbert,train_only,severity,gap_train_val,macro_f1,0.06894829744318576,0.09347993314482728,0.06684224414077733,0.07642349157626345,0.014808798545612007,3,train - validation
+mbert,train_only,severity,gap_val_test,macro_f1,0.005698568336774401,0.006540327439645721,0.011040107605890692,0.0077596677941036045,0.0028719511861946675,3,validation - test
+mbert,train_only,severity,gap_train_test,macro_f1,0.07464686577996016,0.100020260584473,0.07788235174666802,0.08418315937036706,0.013810409968917204,3,train - test
+mbert,train_only,severity,gap_train_val,macro_precision,0.06276891486316127,0.09682448799904186,0.07060477264071574,0.07673272516763963,0.01783562073583374,3,train - validation
+mbert,train_only,severity,gap_val_test,macro_precision,-0.004773897342766786,-0.014602764744571228,-0.010136750207736633,-0.009837804098358216,0.004921248335818654,3,validation - test
+mbert,train_only,severity,gap_train_test,macro_precision,0.05799501752039449,0.08222172325447064,0.06046802243297911,0.06689492106928141,0.013330869710651208,3,train - test
+mbert,train_only,severity,gap_train_val,macro_recall,0.0753752477681442,0.08924966850532079,0.05777713506816129,0.07413401711387542,0.015772938229483533,3,train - validation
+mbert,train_only,severity,gap_val_test,macro_recall,0.013395481882777727,0.026465108521768865,0.03526748399167112,0.025042691465405904,0.0110051611425973,3,validation - test
+mbert,train_only,severity,gap_train_test,macro_recall,0.08877072965092192,0.11571477702708965,0.09304461905983241,0.09917670857928133,0.014480929309205066,3,train - test
+mbert,train_only,severity,gap_train_val,weighted_f1,0.07311290240500945,0.08744327370811622,0.06439417153851279,0.07498344921721282,0.011637847169416153,3,train - validation
+mbert,train_only,severity,gap_val_test,weighted_f1,0.006112676753414981,0.002667038179913095,0.0038473277355028923,0.004209014222943656,0.001751062286498957,3,validation - test
+mbert,train_only,severity,gap_train_test,weighted_f1,0.07922557915842443,0.09011031188802932,0.06824149927401568,0.07919246344015647,0.010934443917036098,3,train - test

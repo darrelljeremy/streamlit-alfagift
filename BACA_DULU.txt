@@ -1,0 +1,38 @@
+FOLDER DASHBOARD (Alfagift Review Analytics)
+Jalankan: streamlit run app.py   (dari dalam folder ini)
+
+File yang dipakai app.py
+------------------------
+app.py                 Dashboard Streamlit. Path repo Hugging Face (HF_REPOS) tidak diubah.
+severity_percat.py     Wajib satu folder dengan app.py (dipakai untuk membuka model severity SVM).
+requirements.txt       scikit-learn dikunci 1.10.0 (versi saat model SVM dilatih), butuh Python 3.12+.
+alfagift_issue_labeled_merged.csv
+                       Dataset berlabel (14.646 baris, 12.839 ulasan), hasil konversi dari
+                       alfagift_issue_labeled_merged.xlsx sheet Hasil_Label. Dipakai halaman 3,
+                       tombol "Acak dari korpus", dan pasangan kategori di halaman 2.
+
+model/svm_tfidf/       Model SVM-TF-IDF seed 42 dari SVM_Hasil_Rapi/06_MODEL_seed42, diganti nama
+                       sesuai MODEL_PATHS. svm_tfidf_issue_label_binarizer.joblib dibuat dari urutan
+                       label ACCOUNT ... VOUCHER. Model ini mereproduksi 1.284/1.284 prediksi issue dan
+                       1.476/1.476 prediksi severity data testing seed 42.
+                       Model IndoBERT, mBERT, dan XLM-RoBERTa tetap diambil dari Hugging Face.
+
+results/<model>/       Dibaca halaman 2 (Evaluasi & Benchmark). Folder: svm_tfidf, indobert, mbert, xlmr.
+  <model>_experiment_summary.json        metrik test = rata-rata seed (kolom mean summary_metrics.csv);
+                                         sama dengan tabel Subbab 4.5 laporan
+  <model>_issue_classification_report.csv     seed 42 (issue_test_seed42_laporan_per_kelas.csv)
+  <model>_severity_classification_report.csv  seed 42 (severity_test_seed42_laporan_per_kelas.csv)
+  <model>_severity_confusion_matrix.csv       seed 42 (severity_test_seed42_confusion_matrix.csv)
+  <model>_issue_test_predictions.csv          seed 42 + kolom daftar label (true/predicted, exact_match)
+  <model>_severity_test_predictions.csv       seed 42 + kolom correct
+  summary_metrics_semua_seed.csv, metrics_per_seed.csv   salinan asli dari 01_RINGKASAN (arsip)
+
+Seed: IndoBERT dan mBERT 3 seed (42, 43, 44), XLM-RoBERTa 2 seed (42, 43), SVM satu pelatihan.
+
+Fitur baru: Unggah massal
+-------------------------
+Halaman "Analisis Komparasi Model", kartu "Unggah massal (CSV / Excel)":
+unggah berkas CSV/XLSX (mis. ekspor ulasan Zendesk), pilih kolom teks dan kolom ID, pilih model,
+klik "Prediksi massal". Hasil per ulasan dan per kategori dapat diunduh sebagai CSV atau Excel.
+Batas 2.000 baris per unggahan (BULK_MAX_ROWS di app.py).
+Catatan: untuk teks mentah aplikasi belum menjalankan normalisasi text_norm (sama seperti input tunggal).
