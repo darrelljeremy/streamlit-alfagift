@@ -151,7 +151,7 @@ RESULT_PATHS: dict[str, Path] = {
 }
 
 # Korpus ulasan berlabel (hanya dibaca di halaman Eksplorasi Dataset / tombol contoh acak).
-DATASET_PATH = ROOT / "alfagift_issue_labeled_merged.csv"
+DATASET_PATH = ROOT / "alfagift_issue_labeled_merge.csv"
 
 # Database SQLite permanen untuk Form Tindak Lanjut Manual & Riwayat Review.
 # Dibuat otomatis bila belum ada; TIDAK pernah dihapus/dibuat ulang saat aplikasi dijalankan.
